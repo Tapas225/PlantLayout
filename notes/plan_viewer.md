@@ -1,10 +1,8 @@
 # Plan viewer: what it is, how it works, where its data comes from
 
-Written by Claude for Tapas, 2026-11-20.
+2026-11-20.
 
 - File: `results/plan_viewer.html` (open it in any browser).
-- Online copy (private until you share it):
-  https://claude.ai/artifact/XUK1KPx3u82M9yMvV7X392
 - Code: `src/make_viewer.py` (data) and `src/viewer_template.html` (the
   page).
 
@@ -118,10 +116,6 @@ fallback spacing, marked as a fallback.
 The only thing loaded from the internet is the font (Google Fonts).
 Offline, the browser uses the Mac's normal fonts and everything else works
 the same.
-
-The online copy is the same file, published as a private page on
-claude.ai. It does not update by itself. After a new run, rebuild the
-local file and ask Claude to republish it.
 
 ## 5. Rebuild after new runs
 

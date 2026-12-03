@@ -2,9 +2,6 @@
 
 Nov 21, 2026 (after the audit rerun) · Tapas Talati
 
-This is a copy of the claude.ai doc of the same name:
-https://claude.ai/artifact/BRoEkwLzE6DBwT6ENgXJNE
-
 All numbers are from the rerun after the audit (`notes/research_audit.md`):
 1,860 runs, 0 hard-constraint violations. Values are given as
 rectangle / path / hole.

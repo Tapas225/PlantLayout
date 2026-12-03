@@ -9,3 +9,7 @@ results/*
 
 # macOS
 .DS_Store
+
+# Private handoff files (kept locally, not in git)
+prompt
+/* outputs/

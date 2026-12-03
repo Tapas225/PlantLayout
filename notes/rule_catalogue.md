@@ -1,6 +1,6 @@
 # Rule catalogue (RQ1): draft
 
-Status: draft written by Claude in Tapas's voice, 2026-11-19.
+Status: draft, 2026-11-19.
 
 **Before you use this, Tapas:**
 

@@ -174,8 +174,8 @@ Main results (pilot, list C without Epilobium, 20 seeds):
   time. Max pair rule and normalized weights: SA gains 15-30 % and beats
   the restarts in 95-100 % of seeds (p < 0.001).
 - 10 cm grid: about 20 % more plants, but SA improves only 60-85 % of runs.
-- Results and the written answers to RQ1-RQ3 are in the claude.ai doc
-  "PlantLayout: Answers to the Research Questions (Pilot, List C)".
+- Results and the written answers to RQ1-RQ3 are in
+  `notes/research_answers.md`.
 
 ## Open proposal items closed, 2026-11-19 (session 3)
 

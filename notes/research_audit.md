@@ -1,6 +1,6 @@
 # Research audit: every proposal promise, checked
 
-Done by Claude for Tapas, 2026-11-21: proposal v4 checked line by line
+2026-11-21: proposal v4 checked line by line
 against the code and the results.
 
 Legend: ✅ done · 🔧 gap found and fixed in this audit · ⏳ waits for

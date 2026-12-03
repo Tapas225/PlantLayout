@@ -1,6 +1,6 @@
 # Work log: what was changed, where, and why
 
-Written by Claude for Tapas, 2026-11-19. Every change is also listed in
+Started 2026-11-19. Every change is also listed in
 `DECISIONS.md` with its reason. This file is the "where to look" map.
 
 How to check that everything works:
@@ -90,7 +90,7 @@ How to check that everything works:
 | Capacity curve | `fig4_capacity_curve()`, cached in `capacity_curve.csv` | RQ2: where N = 153 comes from, rules vs. pure packing |
 | Flowering by month | `fig5_flowering()` | RQ1: the April/October gap is set by the plant list |
 | SA vs. restarts per setting | `fig6_sa_vs_restarts()` | RQ3/E3: when SA beats simple restarts |
-| Interactive plan viewer | `src/make_viewer.py`, `src/viewer_template.html` → `results/plan_viewer.html` | For the map review with Marco; also published as a private claude.ai page |
+| Interactive plan viewer | `src/make_viewer.py`, `src/viewer_template.html` → `results/plan_viewer.html` | For the map review with Marco |
 
 ## Session 5: audit and new algorithm (2026-11-21)
 
@@ -195,4 +195,4 @@ How to check that everything works:
 - Marco: Epilobium traits, capacity definition, pair rule, weights,
   viewing side or zones, further lists.
 - Tapas: read the sources in `notes/rule_catalogue.md`, then cite.
-- Tapas: commit and push (GitHub is not linked to Claude).
+- Commit and push after each session.

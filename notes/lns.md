@@ -1,6 +1,6 @@
 # LNS with growth: how to use it, how it was checked, results
 
-Written by Claude for Tapas, 2026-11-21. The design and motivation are in
+2026-11-21. The design and motivation are in
 `notes/new_algorithm.md`; this note covers the built version.
 
 ## 1. What was built
