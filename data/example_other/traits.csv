@@ -1,0 +1,50 @@
+id,scientific_name,name,allowed_type,value_str,description
+0,Testia magna,Deutscher Name,str,magna,NULL
+0,Testia magna,Pflanzabstand von,size cm,70,NULL
+0,Testia magna,Pflanzabstand bis,size cm,80,NULL
+0,Testia magna,Blüten-Hoehe_v,size mm,90,NULL
+0,Testia magna,Blüten_Hoehe_b,size mm,140,NULL
+0,Testia magna,Blütezeit von,enum,Juni,NULL
+0,Testia magna,Blütezeit bis,enum,September,NULL
+0,Testia magna,Geselligkeitsstufe,enum,Stufe I (1-3(5) einzeln),NULL
+1,Testia media,Deutscher Name,str,media,NULL
+1,Testia media,Pflanzabstand von,size cm,40,NULL
+1,Testia media,Pflanzabstand bis,size cm,50,NULL
+1,Testia media,Blüten-Hoehe_v,size mm,40,NULL
+1,Testia media,Blüten_Hoehe_b,size mm,60,NULL
+1,Testia media,Blütezeit von,enum,Mai,NULL
+1,Testia media,Blütezeit bis,enum,Juli,NULL
+1,Testia media,Geselligkeitsstufe,enum,Stufe II (3-5 (10) Trupps),NULL
+2,Testia parva,Deutscher Name,str,parva,NULL
+2,Testia parva,Pflanzabstand von,size cm,25,NULL
+2,Testia parva,Pflanzabstand bis,size cm,35,NULL
+2,Testia parva,Blüten-Hoehe_v,size mm,10,NULL
+2,Testia parva,Blüten_Hoehe_b,size mm,20,NULL
+2,Testia parva,Blütezeit von,enum,März,NULL
+2,Testia parva,Blütezeit bis,enum,Mai,NULL
+2,Testia parva,Geselligkeitsstufe,enum,Stufe III (10-20 Gruppen),NULL
+3,Testia sine altitudine,Deutscher Name,str,altitudine,NULL
+3,Testia sine altitudine,Pflanzabstand von,size cm,30,NULL
+3,Testia sine altitudine,Pflanzabstand bis,size cm,40,NULL
+3,Testia sine altitudine,Blütezeit von,enum,Juli,NULL
+3,Testia sine altitudine,Blütezeit bis,enum,Oktober,NULL
+3,Testia sine altitudine,Geselligkeitsstufe,enum,Stufe II (3-5 (10) Trupps),NULL
+4,Testia sine flore,Deutscher Name,str,flore,NULL
+4,Testia sine flore,Pflanzabstand von,size cm,35,NULL
+4,Testia sine flore,Pflanzabstand bis,size cm,45,NULL
+4,Testia sine flore,Blüten-Hoehe_v,size mm,30,NULL
+4,Testia sine flore,Blüten_Hoehe_b,size mm,50,NULL
+4,Testia sine flore,Geselligkeitsstufe,enum,Stufe II (3-5 (10) Trupps),NULL
+5,Testia solitaria,Deutscher Name,str,solitaria,NULL
+5,Testia solitaria,Pflanzabstand von,size cm,50,NULL
+5,Testia solitaria,Pflanzabstand bis,size cm,60,NULL
+5,Testia solitaria,Blüten-Hoehe_v,size mm,60,NULL
+5,Testia solitaria,Blüten_Hoehe_b,size mm,80,NULL
+5,Testia solitaria,Blütezeit von,enum,August,NULL
+5,Testia solitaria,Blütezeit bis,enum,Oktober,NULL
+6,Testia sine spatio,Deutscher Name,str,spatio,NULL
+6,Testia sine spatio,Blüten-Hoehe_v,size mm,20,NULL
+6,Testia sine spatio,Blüten_Hoehe_b,size mm,30,NULL
+6,Testia sine spatio,Blütezeit von,enum,April,NULL
+6,Testia sine spatio,Blütezeit bis,enum,Juni,NULL
+6,Testia sine spatio,Geselligkeitsstufe,enum,Stufe III (10-20 Gruppen),NULL

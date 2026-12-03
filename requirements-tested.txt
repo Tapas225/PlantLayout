@@ -1,0 +1,9 @@
+# Exact versions used for the report runs (Python 3.13, Linux).
+# To reproduce the report numbers exactly, you can install these:
+#   pip install -r requirements-tested.txt
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
+matplotlib==3.11.2
+tabulate==0.10.0
+pytest==9.1.1

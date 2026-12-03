@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlantLayout Plan Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Layout: control bar on top, two beds side by side (greedy | SA), legend and plant card below. */
+:root {
+  --bg: #f5f6f2;
+  --surface: #ffffff;
+  --ink: #1c211b;
+  --muted: #5d6559;
+  --line: #dde1d7;
+  --accent: #2a78d6;
+  --bed: #eceee6;
+  --blocked: #cfd3c8;
+  --idle: #c4c8bd;
+  --gap: #f7dede;
+  --type1: #2a78d6; --type2: #eb6834; --type3: #1baf7a; --type4: #eda100;
+  --ok: #0ca30c; --close: #e6a417; --far: #d03b3b;
+  --font-display: "Source Serif 4", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161915; --surface: #1f231e; --ink: #e8ebe4; --muted: #a3ab9e; --line: #343a31;
+    --accent: #3987e5; --bed: #2a2f27; --blocked: #3e443a; --idle: #4f564b; --gap: #4a2a2a;
+    --type1: #3987e5; --type2: #d95926; --type3: #199e70; --type4: #c98500;
+    --ok: #0ca30c; --close: #fab219; --far: #e66767;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161915; --surface: #1f231e; --ink: #e8ebe4; --muted: #a3ab9e; --line: #343a31;
+  --accent: #3987e5; --bed: #2a2f27; --blocked: #3e443a; --idle: #4f564b; --gap: #4a2a2a;
+  --type1: #3987e5; --type2: #d95926; --type3: #199e70; --type4: #c98500;
+  --ok: #0ca30c; --close: #fab219; --far: #e66767;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 40px; display: grid; gap: 18px; }
+h1 { font: 600 1.7rem/1.2 var(--font-display); margin: 0; text-wrap: balance; }
+.lead { margin: 4px 0 0; color: var(--muted); max-width: 68ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.control { display: grid; gap: 6px; }
+.control > span, .control > label > span { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: .9rem; background: transparent; color: var(--ink); border: 0; padding: 6px 12px;
+  cursor: pointer; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select { font: inherit; font-size: .9rem; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); }
+.month { display: flex; align-items: center; gap: 10px; }
+.month input { width: 170px; accent-color: var(--accent); }
+.month output { min-width: 3.2em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.control .hint { font-size: .76rem; color: var(--muted); }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.tile .k { font-size: .8rem; color: var(--muted); }
+.tile .v { font-size: 1.35rem; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .s { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tile.win .v { color: var(--accent); }
+.beds { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 720px) { .beds { grid-template-columns: 1fr; } }
+.bed { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.bed h2 { font: 600 1rem/1.3 var(--font-body); margin: 0; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bed h2 small { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bed svg { width: 100%; height: auto; display: block; max-height: 78vh; }
+.plant { cursor: pointer; }
+.plant:hover, .plant.sel { stroke: var(--ink); stroke-width: .12; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .88rem; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.legend i.sq { border-radius: 2px; }
+.info { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; min-height: 64px; }
+.info h3 { margin: 0 0 4px; font-size: 1rem; }
+.info dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 18px; margin: 0; }
+.info dt { font-size: .76rem; color: var(--muted); }
+.info dd { margin: 0; font-variant-numeric: tabular-nums; }
+.note { font-size: .82rem; color: var(--muted); max-width: 90ch; }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font-size: .8rem; padding: 5px 8px;
+  border-radius: 6px; white-space: nowrap; z-index: 5; display: none; }
+@media (prefers-reduced-motion: no-preference) { .plant { transition: fill .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Planting plan viewer</h1>
+    <p class="lead" id="lead"></p>
+  </header>
+
+  <section class="controls" aria-label="Plan settings">
+    <div class="control"><span>Bed</span><div class="seg" id="area"></div></div>
+    <div class="control"><span>Compare</span><div class="seg" id="group"></div></div>
+    <div class="control"><label for="seed"><span id="pickLabel">Seed</span></label><select id="seed"></select></div>
+    <div class="control"><span>Colour by</span><div class="seg" id="mode"></div></div>
+    <div class="control" id="monthCtl"><label for="monthIn"><span>Month</span></label>
+      <div class="month"><input id="monthIn" type="range" min="0" max="6" step="1" value="0" aria-describedby="monthHint"><output id="monthOut">Apr</output></div>
+      <small class="hint" id="monthHint">Move to see what flowers in each month</small></div>
+  </section>
+
+  <p class="note" id="about"></p>
+  <section class="summary" id="summary" aria-label="Scores"></section>
+
+  <section class="beds">
+    <div class="bed"><h2><span id="tg">Greedy plan</span><small id="hg"></small></h2><svg id="svgG" role="img" aria-label="Left plan"></svg></div>
+    <div class="bed"><h2><span id="ts">After Simulated Annealing</span><small id="hs"></small></h2><svg id="svgS" role="img" aria-label="Right plan"></svg></div>
+  </section>
+
+  <div class="legend" id="legend"></div>
+  <section class="info" id="info" aria-live="polite"><span class="note">Select a plant to see its traits.</span></section>
+  <p class="note" id="foot"></p>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const DATA = __DATA__;
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const TYPES = ["Gerüstbildner","Begleitart","Bodendecker","unbestimmbar"];
+const TYPE_LABEL = {"Gerüstbildner":"Structural plant (Gerüstbildner)","Begleitart":"Companion (Begleitart)",
+  "Bodendecker":"Ground cover (Bodendecker)","unbestimmbar":"Unclassified (unbestimmbar)"};
+const LEVELS = [["var(--ok)","✓ Group size right"],["var(--close)","≈ Off by 1–2 plants"],["var(--far)","✗ Far off"],["var(--idle)","No sociability data"]];
+const HEIGHT_RAMP = ["#cde2fb","#9ec5f4","#6da7ec","#3987e5","#2a78d6","#1c5cab","#104281"];
+const ALL_MODES = [["type","Plant type"],["bloom","In bloom"],["groups","Groups"],["height","Height"],["changes","SA changes"]];
+const GROUPS = [["sa","Greedy vs. SA"],["alt","Alternative plans"],["cp","Constraint programming"]];
+const BED_LABELS = {rectangle:"Rectangle", path:"With path", hole:"With hole"};
+const AREAS = Object.keys(DATA.areas).map(k => [k, BED_LABELS[k] || k.replace(/[_-]+/g, " ").replace(/^./, c => c.toUpperCase())]);
+const state = {area:AREAS[0][0], group:"sa", pair:0, mode:"type", month:0, sel:null, selSA:true};
+const pairsOf = () => DATA.areas[state.area].pairs.filter(p => p.group === state.group);
+const currentPair = () => { const ps = pairsOf(); return ps[Math.min(state.pair, ps.length - 1)]; };
+const groupsHere = () => GROUPS.filter(([k]) => DATA.areas[state.area].pairs.some(p => p.group === k));
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+
+function seg(el, items, key) {
+  el.innerHTML = "";
+  for (const [v, label] of items) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", state[key] === v);
+    b.addEventListener("click", () => { if (key === "group" && state.group !== v) state.pair = 0;
+      state[key] = v; state.sel = null; render(); });
+    el.appendChild(b);
+  }
+}
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const fmt = (v, d=3) => Number(v).toFixed(d);
+const season = () => DATA.areas[state.area].season;
+const monthNum = () => season()[state.month];
+function heightColor(h) {
+  if (h == null) return "var(--idle)";
+  const hs = Object.values(DATA.taxa).map(t => t.height_cm).filter(v => v != null);
+  const lo = Math.min(...hs), hi = Math.max(...hs);  // the range of this plant list
+  const i = Math.min(HEIGHT_RAMP.length - 1, Math.floor((h - lo) / Math.max(hi - lo, 1e-9) * HEIGHT_RAMP.length));
+  return HEIGHT_RAMP[Math.max(0, i)];
+}
+
+function drawBed(svg, plan, other, isSA) {
+  const A = DATA.areas[state.area], R = A.rows, C = A.cols, cm = DATA.cell_m * 100;
+  svg.innerHTML = "";
+  svg.setAttribute("viewBox", `-0.5 -0.5 ${C} ${R}`);
+  const Y = y => R - 1 - y;
+  svgEl("rect", {x:-0.5, y:-0.5, width:C, height:R, fill:"var(--bed)"}, svg);
+  A.mask.forEach((row, r) => { for (let c = 0; c < C; c++) if (row[c] === "0")
+    svgEl("rect", {x:c-0.5, y:Y(r)-0.5, width:1.02, height:1.02, fill:"var(--blocked)"}, svg); });
+  const m = monthNum();
+  if (state.mode === "bloom") {           // shade blocks with no flowers this month
+    const b = plan.block || A.block, blocks = new Map();
+    plan.x.forEach((x, i) => {
+      const key = Math.floor(plan.y[i] / b) + "," + Math.floor(x / b);
+      const bl = DATA.taxa[plan.t[i]].bloom.includes(m);
+      blocks.set(key, (blocks.get(key) || false) || bl);
+    });
+    for (const [key, ok] of blocks) if (!ok) {
+      const [br, bc] = key.split(",").map(Number);
+      svgEl("rect", {x:bc*b-0.5, y:Y(Math.min(R-1, br*b+b-1))-0.5, width:b, height:Math.min(b, R-br*b), fill:"var(--gap)"}, svg);
+    }
+  }
+  if (state.mode === "groups") {           // links between plants of one group
+    const g = svgEl("g", {}, svg);
+    for (let i = 0; i < plan.x.length; i++) for (let j = i + 1; j < plan.x.length; j++) {
+      if (plan.g[i] < 0 || plan.g[i] !== plan.g[j]) continue;
+      const lim = A.group_factor * DATA.taxa[plan.t[i]].spacing_cm / cm;
+      if (Math.hypot(plan.x[i]-plan.x[j], plan.y[i]-plan.y[j]) <= lim + 1e-9)
+        svgEl("line", {x1:plan.x[i], y1:Y(plan.y[i]), x2:plan.x[j], y2:Y(plan.y[j]), stroke:LEVELS[plan.lv[i]][0], "stroke-width":0.18, "stroke-linecap":"round"}, g);
+    }
+  }
+  let changed = 0, swapped = 0;
+  plan.x.forEach((x, i) => {
+    const t = DATA.taxa[plan.t[i]], r = t.spacing_cm / 2 / cm;
+    let fill = "var(--idle)";
+    const moved = other && (other.x[i] !== x || other.y[i] !== plan.y[i]);
+    const swap = other && !moved && other.t[i] !== plan.t[i];
+    if (state.mode === "type") fill = `var(--type${(TYPES.indexOf(t.type) + 1) || 4})`;
+    else if (state.mode === "bloom") fill = t.bloom.includes(m) ? "var(--accent)" : "var(--idle)";
+    else if (state.mode === "groups") fill = LEVELS[plan.lv[i]][0];
+    else if (state.mode === "height") fill = heightColor(t.height_cm);
+    else if (state.mode === "changes") { fill = (isSA && (moved || swap)) ? "var(--accent)" : "var(--idle)"; }
+    if (moved) changed++; if (swap) swapped++;
+    const radius = state.mode === "groups" ? Math.min(r, 0.32) : r * 0.96;
+    const c = svgEl("circle", {cx:x, cy:Y(plan.y[i]), r:radius, fill, class:"plant" + (state.sel === i && state.selSA === isSA ? " sel" : ""),
+      "fill-opacity": state.mode === "groups" ? 1 : 0.9, tabindex:0, "aria-label":t.name}, svg);
+    c.addEventListener("mousemove", ev => showTip(ev, i, plan));
+    c.addEventListener("mouseleave", hideTip);
+    c.addEventListener("click", () => { state.sel = i; state.selSA = isSA; render(); });
+    c.addEventListener("keydown", ev => { if (ev.key === "Enter") { state.sel = i; state.selSA = isSA; render(); } });
+  });
+  if (state.mode === "changes" && isSA && other) {      // arrows from greedy spot to new spot
+    plan.x.forEach((x, i) => {
+      if (other.x[i] === x && other.y[i] === plan.y[i]) return;
+      svgEl("line", {x1:other.x[i], y1:Y(other.y[i]), x2:x, y2:Y(plan.y[i]), stroke:"var(--ink)", "stroke-width":0.08}, svg);
+      svgEl("circle", {cx:other.x[i], cy:Y(other.y[i]), r:0.12, fill:"var(--ink)"}, svg);
+    });
+  }
+  return {changed, swapped};
+}
+
+function showTip(ev, i, plan) {
+  const t = DATA.taxa[plan.t[i]], tip = $("tip");
+  tip.textContent = `${t.name} · ${t.height_cm ?? "?"} cm · ${t.bloom.length ? MONTHS[t.bloom[0]-1] + "–" + MONTHS[t.bloom.at(-1)-1] : "no bloom data"}`;
+  tip.style.display = "block";
+  tip.style.left = Math.min(ev.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = (ev.clientY + 14) + "px";
+}
+function hideTip() { $("tip").style.display = "none"; }
+
+function renderInfo(plan) {
+  if (state.sel == null) { $("info").innerHTML = '<span class="note">Select a plant to see its traits.</span>'; return; }
+  const i = state.sel, t = DATA.taxa[plan.t[i]];
+  const lv = ["right size", "off by 1–2 plants", "far off", "not scored (no sociability data)"][plan.lv[i]];
+  const rows = [
+    ["Plant type", TYPE_LABEL[t.type] || t.type],
+    ["Planting distance", `${t.spacing_cm} cm${t.fallback ? " (fallback from var. intybus)" : ""}`],
+    ["Flower height", t.height_cm == null ? "unknown" : `${t.height_cm} cm`],
+    ["Flowers", t.bloom.length ? t.bloom.map(m => MONTHS[m-1]).join(", ") : "unknown"],
+    ["Sociability (group size)", t.sociability ? `${t.sociability} plants` : "unknown"],
+    [`Its group in the ${state.selSA ? "right" : "left"} plan`, lv],
+    ["Position", `x ${(plan.x[i]*DATA.cell_m).toFixed(1)} m, y ${(plan.y[i]*DATA.cell_m).toFixed(1)} m`],
+  ];
+  $("info").innerHTML = `<h3></h3><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd></dd></div>`).join("")}</dl>`;
+  $("info").querySelector("h3").textContent = t.name;
+  $("info").querySelectorAll("dd").forEach((d, k) => d.textContent = rows[k][1]);
+}
+
+function renderSummary(g, s, stats, pair) {
+  const diff = (s.score.total - g.score.total) / g.score.total * 100;
+  const short = t => t.split(" (")[0];
+  const tiles = [
+    ["Plants", g.n === s.n ? g.n : `${g.n} → ${s.n}`,
+      g.n === DATA.areas[state.area].N ? `capacity of this bed (target ${DATA.target})`
+                                        : `our capacity: ${DATA.areas[state.area].N}`, false],
+    [`Score: ${short(pair.lt)}`, fmt(g.score.total), "lower is better", false],
+    [`Score: ${short(pair.rt)}`, fmt(s.score.total), `${Math.abs(diff).toFixed(1)} % ${diff <= 0 ? "better" : "worse"} than left`, diff < 0],
+    pair.derived ? ["What changed", `${stats.changed} moved`, `${stats.swapped} plants swapped species`, false]
+                 : ["How different", pair.note || "different plans", "left vs. right", false],
+    ["Grouping score", `${fmt(g.score.grouping)} → ${fmt(s.score.grouping)}`, "groups of the right size", false],
+    ["Flowering gaps", `${fmt(g.score.flowering)} → ${fmt(s.score.flowering)}`, "set by the plant list (Apr, Oct)", false],
+  ];
+  $("summary").innerHTML = tiles.map(([k,v,sub,win]) => `<div class="tile${win ? " win" : ""}"><div class="k"></div><div class="v"></div><div class="s"></div></div>`).join("");
+  $("summary").querySelectorAll(".tile").forEach((el, i) => {
+    el.querySelector(".k").textContent = tiles[i][0];
+    el.querySelector(".v").textContent = tiles[i][1];
+    el.querySelector(".s").textContent = tiles[i][2];
+  });
+}
+
+function renderLegend() {
+  const L = $("legend"); let items = [];
+  if (state.mode === "type") items = TYPES.map((t, k) => [`var(--type${k+1})`, TYPE_LABEL[t]]);
+  if (state.mode === "bloom") items = [["var(--accent)", `In bloom in ${MONTHS[monthNum()-1]}`], ["var(--idle)", "Not in bloom"], ["var(--gap)", "Bed block with no flowers this month", true]];
+  if (state.mode === "groups") items = LEVELS.map(([c, l]) => [c, l]);
+  if (state.mode === "height") {
+    const hs = Object.values(DATA.taxa).map(t => t.height_cm).filter(v => v != null);
+    const lo = Math.min(...hs), hi = Math.max(...hs), step = (hi - lo) / HEIGHT_RAMP.length;
+    const band = k => `about ${Math.round(lo + k * step)}–${Math.round(lo + (k + 1) * step)} cm`;
+    items = [[HEIGHT_RAMP[0], `Low (${band(0)})`], [HEIGHT_RAMP[3], `Medium (${band(3)})`],
+             [HEIGHT_RAMP[6], `Tall (${band(6)})`], ["var(--idle)", "Height unknown"]];
+  }
+  if (state.mode === "changes") items = [["var(--accent)", "Moved or swapped by SA (arrow: from the spot in the left plan)"], ["var(--idle)", "Same as in the left plan"]];
+  L.innerHTML = items.map(([c, l, sq]) => `<span><i class="${sq ? "sq" : ""}" style="background:${c}"></i>${l}</span>`).join("");
+}
+
+function render() {
+  seg($("area"), AREAS, "area");
+  const groups = groupsHere();
+  if (!groups.some(([k]) => k === state.group)) { state.group = "sa"; state.pair = 0; }
+  seg($("group"), groups, "group");
+  const pair = currentPair();
+  const modes = ALL_MODES.filter(([k]) => k !== "changes" || pair.derived);
+  if (!modes.some(([k]) => k === state.mode)) state.mode = "type";
+  seg($("mode"), modes, "mode");
+  const sel = $("seed"), ps = pairsOf();
+  $("pickLabel").textContent = state.group === "sa" ? "Seed" : "Show";
+  sel.innerHTML = "";
+  ps.forEach((p, k) => sel.add(new Option(p.label, k)));
+  sel.value = Math.min(state.pair, ps.length - 1);
+  const sea = season();
+  $("monthIn").max = sea.length - 1;
+  $("monthOut").textContent = MONTHS[monthNum() - 1];
+  $("monthIn").value = state.month;
+  const A = DATA.areas[state.area];
+  const g = A.plans[pair.left], s = A.plans[pair.right];
+  drawBed($("svgG"), g, null, false);
+  const stats = drawBed($("svgS"), s, pair.derived ? g : null, true);
+  $("tg").textContent = pair.lt;
+  $("ts").textContent = pair.rt;
+  $("hg").textContent = `score ${fmt(g.score.total)}`;
+  $("hs").textContent = `score ${fmt(s.score.total)}`;
+  $("about").textContent = pair.about || "";
+  renderSummary(g, s, stats, pair);
+  renderLegend();
+  renderInfo(state.selSA ? s : g);
+  $("foot").textContent = `Bed ${A.cols * DATA.cell_m} m × ${A.rows * DATA.cell_m} m, grey = path or hole. ` +
+    `Score = weighted sum of the soft rules (${Object.entries(DATA.weights).map(([k, v]) => `${k} ${v}`).join(", ")}). ` +
+    `Groups: plants of one species closer than ${A.group_factor} × their planting distance. ` +
+    `Flowering blocks: ${((g.block || A.block) * DATA.cell_m).toFixed(1)} m squares. Source: ${DATA.source}.`;
+}
+$("seed").addEventListener("change", e => { state.pair = Number(e.target.value); state.sel = null; render(); });
+// Moving the month slider always works: it switches the colours to "In bloom".
+$("monthIn").addEventListener("input", e => { state.month = Number(e.target.value); state.mode = "bloom"; render(); });
+$("lead").textContent = DATA.subtitle + " Each disc is the space a plant needs: half its planting distance. " +
+  "Pick a bed and what to compare, then switch what the colours show. Hover or tap a plant for its details.";
+render();
+</script>
+</body>
+</html>

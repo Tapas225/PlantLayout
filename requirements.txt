@@ -1,0 +1,12 @@
+# Python 3.11 or newer is needed (the code uses tomllib).
+# Install with:  pip install -r requirements.txt
+#
+# Tested on 2026-11-21 on a fresh Python 3.11 environment with BOTH the
+# oldest and the newest versions below: all 62 tests pass and a quick run
+# gives exactly the same numbers. See requirements-tested.txt.
+numpy>=1.26,<3
+scipy>=1.11
+pandas>=2.1
+matplotlib>=3.8
+tabulate>=0.9
+pytest>=7

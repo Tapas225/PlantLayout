@@ -1,0 +1,4 @@
+# Optional: only for the constraint programming experiment (E6,
+# python -m src.cp_experiment). Everything else runs without it.
+#   pip install -r requirements-optional.txt
+ortools>=9.10

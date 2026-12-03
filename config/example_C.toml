@@ -1,0 +1,162 @@
+[project]
+name = "plant-layout"
+cell_size_m = 0.2
+target_plants = 500
+
+[inputs]
+list_name = "C"
+traits_csv = "data/raw/Plant_traits_list_C.csv"
+optimization_report = "data/raw/optimization_report_C.txt"
+mask_name = "rectangle"
+
+[geometries]
+names = ["rectangle", "path", "hole"]
+
+[spacing_fallbacks_cm]
+"Cichorium intybus var. sativum" = 50
+# Epilobium angustifolium 'Album' has no traits at all in the CSV.
+# Add a value here only after Marco confirms it, then remove the pilot block.
+
+[pilot]
+# Labeled interim pilot: Epilobium is excluded until its traits are confirmed.
+exclude_taxa = ["Epilobium angustifolium 'Album'"]
+
+[randomness]
+seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+# Seeds that every capacity N must succeed in.
+capacity_seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+
+[weights]
+grouping = 1.0
+height_structure = 1.0
+local_flowering = 1.0
+structural_plants = 1.0
+
+[optimization]
+iterations = 20_000
+# "auto": T0 from 200 sampled moves so an average uphill move is accepted
+# with probability initial_acceptance (tuned on pilot seeds 100-105, path).
+# The upstream values T0 = 10, cooling 0.9995 never improved on greedy.
+initial_temperature = "auto"
+initial_acceptance = 0.05
+# "auto": geometric cooling to final_temperature_ratio * T0 over the run.
+cooling_rate = "auto"
+final_temperature_ratio = 1e-3
+shift_radius_cells = 5
+group_shift_cells = 2
+
+[model]
+# Pair spacing rule: "mean" = (d_i + d_j)/2 (baseline), "max" = max(d_i, d_j)
+pair_rule = "mean"
+# 1.0 = spacing is fully hard (baseline). See [variants.spacing_soft].
+hard_spacing_factor = 1.0
+
+# ---- Further plant lists: python -m src.run --list <name> ----
+# Copy the CSV and report into data/raw/ and add a block like this:
+# [lists.A]
+# traits_csv = "data/raw/Plant_traits_list_A.csv"
+# optimization_report = "data/raw/optimization_report_A.txt"
+[lists.C]
+traits_csv = "data/raw/Plant_traits_list_C.csv"
+optimization_report = "data/raw/optimization_report_C.txt"
+
+[experiments]
+# Random-restart baseline: best of this many constrained greedy runs per
+# seed. Pilot timing: one SA run (20,000 iterations) costs about as much
+# wall-clock time as 17 greedy runs, so 17 restarts match SA's budget.
+restarts = 17
+# H3 is tested again at the supplied list size (97 plants), where the
+# random order can usually place every plant.
+e1_at_supplied_list = true
+
+# ---- New algorithm: Large Neighbourhood Search with growth (LNS-G) ----
+# notes/new_algorithm.md, src/lns.py. Yes/no switch: enabled = true adds
+# "greedy_lns" (and "greedy_lns_growth" if growth = true) as extra methods
+# in the main run. Off until Marco agrees. The separate experiment E4 runs
+# without this switch: python -m src.lns_experiment
+[lns]
+enabled = false
+# 200 rebuilds take about as long as 20,000 SA steps (about 2.5 s).
+iterations = 200
+growth = true
+growth_every = 5
+window_m = 1.5
+patch_m = 2.0
+worst_group_radius_m = 1.0
+random_share = 0.05
+max_destroy_share = 0.15
+initial_acceptance = 0.05
+final_temperature_ratio = 0.001
+
+# ---- E3 sensitivity variants: python -m src.run --variant <name> ----
+[variants.pair_max]
+pair_rule = "max"
+
+[variants.spacing_upper]
+spacing_trait = "Pflanzabstand bis"
+spacing_fallbacks_cm = { "Cichorium intybus var. sativum" = 60 }
+
+[variants.grid_10cm]
+cell_size_m = 0.1
+shift_radius_cells = 10
+group_shift_cells = 4
+
+[variants.fallback_60]
+spacing_fallbacks_cm = { "Cichorium intybus var. sativum" = 60 }
+
+[variants.exclude_sativum]
+exclude_taxa = ["Cichorium intybus var. sativum"]
+
+# Weights = 1 / median term value of random-order greedy plans in the
+# baseline run (results/baseline, capacity N, all areas pooled: grouping
+# 0.111, height 0.0176, flowering 0.265), rescaled so grouping = 1.
+# Structural plants stays 1 because it is 0 in every plan.
+[variants.weights_normalized]
+weights = { grouping = 1.0, height_structure = 6.3, local_flowering = 0.42, structural_plants = 1.0 }
+
+# Same choices as above, plus the restart baseline (does SA beat restarts
+# when the rules leave more to optimize?).
+[variants.pair_max_restarts]
+pair_rule = "max"
+restarts = 17
+
+# Greedy is faster with fewer plants, so 34 restarts match SA's time here.
+[variants.pair_max_restarts34]
+pair_rule = "max"
+restarts = 34
+
+[variants.weights_normalized_restarts]
+weights = { grouping = 1.0, height_structure = 6.3, local_flowering = 0.42, structural_plants = 1.0 }
+restarts = 17
+
+# Spacing as a soft rule (proposal alternative): plants may stand as close
+# as half the recommended distance (hard floor), and every shortfall below
+# the recommended distance is penalized by the soft spacing term.
+[variants.spacing_soft]
+hard_spacing_factor = 0.5
+weights = { spacing = 1.0 }
+
+# Spacing with a tolerance (Tapas, after reading): plants may stand down
+# to 90 % of the recommended distance (60 cm -> 54 cm), and every shortfall
+# below the recommended distance is penalized by the soft spacing term.
+# A middle ground between the strict baseline and spacing_soft (50 %).
+[variants.spacing_tolerance]
+hard_spacing_factor = 0.9
+weights = { spacing = 1.0 }
+
+# Plants spread over the whole bed (Tapas, after reading): fifth soft rule,
+# share of plants that would have to move to another block to make the
+# plant density even (0 = even). Weight 0 in the baseline.
+[variants.spread]
+weights = { spread = 1.0 }
+
+# SA with 5x the iterations: is SA limited by time or by its small moves?
+# (motivation check for the new algorithm, notes/new_algorithm.md)
+[variants.sa_long]
+iterations = 100_000
+
+[variants.no_grouping]
+weights = { grouping = 0.0 }
+
+[outputs]
+results_dir = "results"
